@@ -1,0 +1,29 @@
+# Elbistan Solar Analyzer v2 — Bağımlılıklar
+streamlit>=1.32.0
+folium>=0.16.0
+streamlit-folium>=0.18.0
+requests>=2.31.0
+
+# ─── KURULUM ─────────────────────────────────────────────────
+# pip install -r requirements.txt
+# streamlit run app.py
+# → http://localhost:8501
+
+# ─── API ÇAĞRI AKIŞI ─────────────────────────────────────────
+# Haritaya tıklanınca tetiklenir:
+#
+# [1] POST api.open-elevation.com   → Rakım (SRTM 30m)
+# [2] 9× aynı API (3×3 grid)        → Eğim + Yön (Horn metodu)
+# [3] POST overpass-api.de           → En yakın 154kV TM (OSM)
+# [4] Yerel DB fallback              → Overpass başarısız olursa
+# [5] Hesaplama motoru               → NPV · ROI · LCOE · Skor
+
+# ─── GERÇEK DEM İÇİN (SRTM GeoTIFF) ─────────────────────────
+# pip install rasterio
+# → api_slope_aspect() fonksiyonunu rasterio ile değiştirin:
+#
+#   import rasterio
+#   with rasterio.open("n38_e036_1arc_v3.tif") as src:
+#       row, col = src.index(lon, lat)
+#       window = src.read(1)[row-1:row+2, col-1:col+2]
+#   # window → 3×3 numpy array → Horn metodu uygula
